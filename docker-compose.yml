@@ -1,0 +1,10 @@
+services:
+  agendafacil-api:
+    build: .
+    container_name: agendafacil-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./agendafacil.db
+    volumes:
+      - ./data:/app/data

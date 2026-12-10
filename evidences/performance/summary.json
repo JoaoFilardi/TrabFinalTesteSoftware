@@ -1,0 +1,38 @@
+{
+  "target_date": "2026-12-25",
+  "endpoint": "GET /appointments/availability?service_id=1&date=2026-12-25",
+  "experiments": [
+    {
+      "experiment": "Experimento A",
+      "users": 10,
+      "duration": "1m",
+      "endpoint": "GET /appointments/availability?service_id=1&date=2026-12-25",
+      "request_count": 4659,
+      "failure_count": 0,
+      "error_rate_percent": 0.0,
+      "avg_response_time_ms": 19.86,
+      "min_response_time_ms": 4.87,
+      "max_response_time_ms": 97.26,
+      "median_response_time_ms": 16.0,
+      "p95_response_time_ms": 47.0,
+      "p99_response_time_ms": 65.0,
+      "requests_per_second": 80.28
+    },
+    {
+      "experiment": "Experimento B",
+      "users": 30,
+      "duration": "1m",
+      "endpoint": "GET /appointments/availability?service_id=1&date=2026-12-25",
+      "request_count": 9272,
+      "failure_count": 0,
+      "error_rate_percent": 0.0,
+      "avg_response_time_ms": 88.27,
+      "min_response_time_ms": 4.7,
+      "max_response_time_ms": 746.11,
+      "median_response_time_ms": 83.0,
+      "p95_response_time_ms": 160.0,
+      "p99_response_time_ms": 230.0,
+      "requests_per_second": 156.77
+    }
+  ]
+}

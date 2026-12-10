@@ -1,0 +1,1 @@
+"""AgendaFácil API package."""

@@ -1,0 +1,51 @@
+Funcionalidade: Gerenciamento de Agendamentos no AgendaFácil # tests/bdd/features/agendamento.feature:2
+  Como um cliente do sistema AgendaFácil
+  Desejo consultar serviços, verificar horários, agendar e cancelar atendimentos
+  Para gerenciar meus agendamentos respeitando todas as regras de negócio
+  @sucesso @RF01 @RF02 @RN01 @RN07
+  Cenário: Agendamento realizado com sucesso em horário disponível                                                                               # tests/bdd/features/agendamento.feature:8
+    Dado que existem serviços cadastrados no sistema                                                                                             # tests/bdd/features/steps/agendamento_steps.py:10
+    E que o serviço "Corte de Cabelo" está disponível na data futura padrão às "10:00"                                                           # tests/bdd/features/steps/agendamento_steps.py:16
+    Quando o cliente "Maria Silva" com contato "(11) 99999-8888" solicita um agendamento para "Corte de Cabelo" na data futura padrão às "10:00" # tests/bdd/features/steps/agendamento_steps.py:55
+    Então o sistema deve responder com status HTTP 201                                                                                           # tests/bdd/features/steps/agendamento_steps.py:111
+    E o agendamento deve ser confirmado com status "CONFIRMED"                                                                                   # tests/bdd/features/steps/agendamento_steps.py:119
+    E o horário das "10:00" não deve mais constar como disponível para "Corte de Cabelo" na data futura padrão                                   # tests/bdd/features/steps/agendamento_steps.py:126
+
+  @falha @regra_negocio @RF02 @RF05 @RN04
+  Cenário: Impedir agendamento em horário conflitante considerando a duração do serviço                                                         # tests/bdd/features/agendamento.feature:17
+    Dado que existe um agendamento ativo para o serviço "Corte + Barba" na data futura padrão às "10:00"                                        # tests/bdd/features/steps/agendamento_steps.py:29
+    Quando o cliente "João Pedro" com contato "(11) 98888-7777" solicita um agendamento para "Corte de Cabelo" na data futura padrão às "10:30" # tests/bdd/features/steps/agendamento_steps.py:55
+    Então o sistema deve responder com status HTTP 409                                                                                          # tests/bdd/features/steps/agendamento_steps.py:111
+    E o código de erro retornado deve ser "TIME_SLOT_CONFLICT"                                                                                  # tests/bdd/features/steps/agendamento_steps.py:150
+    E a mensagem de erro deve informar que o horário não está disponível                                                                        # tests/bdd/features/steps/agendamento_steps.py:156
+
+  @sucesso @regra_negocio @RF04 @RN05 @RN06
+  Cenário: Cancelar agendamento ativo e liberar o horário correspondente                                   # tests/bdd/features/agendamento.feature:25
+    Dado que existe um agendamento ativo para o serviço "Corte de Cabelo" na data futura padrão às "14:00" # tests/bdd/features/steps/agendamento_steps.py:29
+    Quando o cliente solicita o cancelamento desse agendamento                                             # tests/bdd/features/steps/agendamento_steps.py:103
+    Então o sistema deve responder com status HTTP 200                                                     # tests/bdd/features/steps/agendamento_steps.py:111
+    E o agendamento deve ter o status atualizado para "CANCELLED"                                          # tests/bdd/features/steps/agendamento_steps.py:119
+    E o horário das "14:00" deve voltar a ficar disponível para "Corte de Cabelo" na data futura padrão    # tests/bdd/features/steps/agendamento_steps.py:138
+    E outro cliente deve conseguir realizar um novo agendamento às "14:00" na data futura padrão           # tests/bdd/features/steps/agendamento_steps.py:162
+
+  @falha @regra_negocio @RF02 @RN03
+  Cenário: Impedir agendamento para data passada                                                                                             # tests/bdd/features/agendamento.feature:34
+    Dado que existem serviços cadastrados no sistema                                                                                         # tests/bdd/features/steps/agendamento_steps.py:10
+    Quando o cliente "Lucas Lima" com contato "lucas@email.com" solicita um agendamento para "Barba Completa" em uma data passada às "11:00" # tests/bdd/features/steps/agendamento_steps.py:73
+    Então o sistema deve responder com status HTTP 400                                                                                       # tests/bdd/features/steps/agendamento_steps.py:111
+    E o código de erro retornado deve ser "PAST_DATE_NOT_ALLOWED"                                                                            # tests/bdd/features/steps/agendamento_steps.py:150
+
+  @falha @regra_negocio @RF02 @RN02
+  Cenário: Impedir agendamento para serviço inexistente                                                                                            # tests/bdd/features/agendamento.feature:41
+    Dado que existem serviços cadastrados no sistema                                                                                               # tests/bdd/features/steps/agendamento_steps.py:10
+    Quando o cliente "Carla Souza" com contato "carla@email.com" solicita um agendamento para o serviço de ID 999 na data futura padrão às "15:00" # tests/bdd/features/steps/agendamento_steps.py:89
+    Então o sistema deve responder com status HTTP 404                                                                                             # tests/bdd/features/steps/agendamento_steps.py:111
+    E o código de erro retornado deve ser "SERVICE_NOT_FOUND"                                                                                      # tests/bdd/features/steps/agendamento_steps.py:150
+
+  @falha @regra_negocio @RF04 @RN05
+  Cenário: Impedir cancelamento de um agendamento já cancelado                                                    # tests/bdd/features/agendamento.feature:48
+    Dado que existe um agendamento já cancelado para o serviço "Corte de Cabelo" na data futura padrão às "16:00" # tests/bdd/features/steps/agendamento_steps.py:47
+    Quando o cliente solicita o cancelamento desse agendamento                                                    # tests/bdd/features/steps/agendamento_steps.py:103
+    Então o sistema deve responder com status HTTP 409                                                            # tests/bdd/features/steps/agendamento_steps.py:111
+    E o código de erro retornado deve ser "APPOINTMENT_ALREADY_CANCELLED"                                         # tests/bdd/features/steps/agendamento_steps.py:150
+
